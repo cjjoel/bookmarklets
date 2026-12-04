@@ -10,6 +10,7 @@ import Mustache from "mustache";
 import { minify } from "terser";
 
 const BOOKMARKLETS_DIR = "src/bookmarklets";
+const ARCHIVED_BOOKMARKLETS_DIR = join(BOOKMARKLETS_DIR, "archived");
 const BOOKMARKLETS_TEMPLATE_PATH = "src/templates/bookmarklet.mustache";
 const README_TEMPLATE_PATH = "src/templates/README.mustache";
 const README_PATH = "README.md";
@@ -24,9 +25,12 @@ const bookmarkletName = (fileName) => {
   return name.slice(0, -3);
 };
 
-const generateReadme = async () => {
-  const bookmarkletEntries = await readdir(BOOKMARKLETS_DIR, {
+const loadBookmarklets = async (directory, { optional = false } = {}) => {
+  const bookmarkletEntries = await readdir(directory, {
     withFileTypes: true
+  }).catch((error) => {
+    if (optional && error.code === "ENOENT") return [];
+    throw error;
   });
   const bookmarkletFileNames = bookmarkletEntries
     .filter(
@@ -37,12 +41,9 @@ const generateReadme = async () => {
     )
     .map(({ name }) => name)
     .sort();
-  const bookmarklets = await Promise.all(
+  return Promise.all(
     bookmarkletFileNames.map(async (fileName) => {
-      const bookmarklet = await readFile(
-        join(BOOKMARKLETS_DIR, fileName),
-        "utf8"
-      );
+      const bookmarklet = await readFile(join(directory, fileName), "utf8");
       const minifiedBookmarklet = await minify(bookmarklet, {
         compress: { drop_debugger: false }
       });
@@ -52,23 +53,26 @@ const generateReadme = async () => {
       };
     })
   );
+};
 
+const generateReadme = async (activeBookmarklets, archivedBookmarklets) => {
   const bookmarkletTemplate = await readFile(
     BOOKMARKLETS_TEMPLATE_PATH,
     "utf8"
   );
-  const bookmarkletUsageSection = bookmarklets
-    .map((bookmarklet) => {
-      const entry = Mustache.render(bookmarkletTemplate, bookmarklet);
-      return `\n${entry.trimEnd()}`;
-    })
-    .join("");
+  const renderBookmarklets = (bookmarklets) =>
+    bookmarklets
+      .map((bookmarklet) => {
+        const entry = Mustache.render(bookmarkletTemplate, bookmarklet);
+        return `\n${entry.trimEnd()}`;
+      })
+      .join("");
   const readmeTemplate = await readFile(README_TEMPLATE_PATH, "utf8");
   const newReadme = Mustache.render(readmeTemplate, {
-    bookmarkletUsageSection
+    bookmarkletUsageSection: renderBookmarklets(activeBookmarklets),
+    archivedBookmarkletUsageSection: renderBookmarklets(archivedBookmarklets)
   });
   await writeFile(README_PATH, newReadme, "utf8");
-  return bookmarklets;
 };
 
 async function syncBrave(bookmarklets) {
@@ -167,9 +171,13 @@ async function syncBrave(bookmarklets) {
   }
 }
 
-const bookmarklets = await generateReadme();
+const [activeBookmarklets, archivedBookmarklets] = await Promise.all([
+  loadBookmarklets(BOOKMARKLETS_DIR),
+  loadBookmarklets(ARCHIVED_BOOKMARKLETS_DIR, { optional: true })
+]);
+await generateReadme(activeBookmarklets, archivedBookmarklets);
 try {
-  await syncBrave(bookmarklets);
+  await syncBrave(activeBookmarklets);
 } catch (error) {
   console.error(`Brave sync failed. ${error.message}`);
   process.exitCode = 1;
