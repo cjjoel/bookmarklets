@@ -62,10 +62,6 @@ Run `npm run lint:fix` to fix lint issues.
 2. Click **Load unpacked** and select this repository's `src/brave-extension` folder.
 3. Keep a Brave window for that profile open and select it before running `npm run dev`.
 
-The command fixes lint issues, regenerates this README, and opens a temporary tab in Brave. The extension updates active bookmarklets with an exact title match and creates missing ones in **Bookmarks bar → Bookmarklets**. A successful sync closes the tab and lists created, updated, and already-current copies in the terminal.
-
-To archive a bookmarklet, move its `.js` file into `src/bookmarklets/archived/`. Archived bookmarklets appear in the README, and Brave sync skips them.
-
 ## References
 
 * [GitHub - draktr/paywall_bypass_bookmarklets](https://github.com/draktr/paywall_bypass_bookmarklets)
