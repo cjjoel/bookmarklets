@@ -9,18 +9,18 @@ Create bookmarks with the following code as URL,
 
 ## Development
 
-### Setup docker shell
-```bash
-docker build -t bookmarklets-image .
+Install Node.js and npm locally, then install the project dependencies.
 
-docker run -it --rm -v ${PWD}:/app bookmarklets-image /bin/ash
+```bash
+npm ci
 ```
 
 ### Linting and README generation
-```bash
-bun run lint:fix
 
-bun run generate-readme
+```bash
+npm run lint
+npm run lint:fix
+npm run generate-readme
 ```
 
 ## References

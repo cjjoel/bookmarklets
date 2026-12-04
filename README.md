@@ -6,21 +6,13 @@ Personal collection of bookmarklets
 
 Create bookmarks with the following code as URL,
 
-- For isItDown
+- For 1ft
   ```js
-  javascript:location.href="https://downforeveryoneorjustme.com/"+location.hostname;
-  ```
-- For randomEmail
-  ```js
-  javascript:(()=>{const e=`joel_${Date.now()}@example.com`;navigator.clipboard.writeText(e),alert(`Successfully copied ${e}`)})();
+  javascript:location.href="https://1ft.io/"+location.href;
   ```
 - For archive.today
   ```js
   javascript:location.href="https://archive.today/"+location.href;
-  ```
-- For 1ft
-  ```js
-  javascript:location.href="https://1ft.io/"+location.href;
   ```
 - For copyLink
   ```js
@@ -38,6 +30,14 @@ Create bookmarks with the following code as URL,
   ```js
   javascript:(()=>{try{const e=Number(prompt("Timeout in seconds:","0"))||0;setTimeout((()=>{debugger}),1e3*e)}catch(e){window.alert(e)}})();
   ```
+- For isItDown
+  ```js
+  javascript:location.href="https://downforeveryoneorjustme.com/"+location.hostname;
+  ```
+- For randomEmail
+  ```js
+  javascript:(()=>{const e=`joel_${Date.now()}@example.com`;navigator.clipboard.writeText(e),alert(`Successfully copied ${e}`)})();
+  ```
 - For waybackMachine
   ```js
   javascript:location.href="https://web.archive.org/web/*/"+location.href;
@@ -45,18 +45,18 @@ Create bookmarks with the following code as URL,
 
 ## Development
 
-### Setup docker shell
-```bash
-docker build -t bookmarklets-image .
+Install Node.js and npm locally, then install the project dependencies.
 
-docker run -it --rm -v ${PWD}:/app bookmarklets-image /bin/ash
+```bash
+npm ci
 ```
 
 ### Linting and README generation
-```bash
-bun run lint:fix
 
-bun run generate-readme
+```bash
+npm run lint
+npm run lint:fix
+npm run generate-readme
 ```
 
 ## References

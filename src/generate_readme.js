@@ -1,4 +1,5 @@
-import { Glob } from "bun";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import Mustache from "mustache";
 import { minify } from "terser";
 
@@ -13,16 +14,30 @@ const bookmarkletName = (fileName) => {
 };
 
 const generateReadme = async () => {
-  const glob = new Glob("*");
-  const bookmarkletFileNames = Array.from(glob.scanSync(BOOKMARKLETS_DIR));
-  const bookmarkletTemplateFile = Bun.file(BOOKMARKLETS_TEMPLATE_PATH);
-  const bookmarkletTemplate = await bookmarkletTemplateFile.text();
+  const bookmarkletEntries = await readdir(BOOKMARKLETS_DIR, {
+    withFileTypes: true
+  });
+  const bookmarkletFileNames = bookmarkletEntries
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        !entry.name.startsWith(".") &&
+        entry.name.endsWith(".js")
+    )
+    .map(({ name }) => name)
+    .sort();
+  const bookmarkletTemplate = await readFile(
+    BOOKMARKLETS_TEMPLATE_PATH,
+    "utf8"
+  );
 
   const bookmarkletUsageSection = await bookmarkletFileNames.reduce(
     async (textPromise, fileName) => {
       const text = await textPromise;
-      const bookmarkletFile = Bun.file(`${BOOKMARKLETS_DIR}/${fileName}`);
-      const bookmarklet = await bookmarkletFile.text();
+      const bookmarklet = await readFile(
+        join(BOOKMARKLETS_DIR, fileName),
+        "utf8"
+      );
       const minifiedBookmarklet = await minify(bookmarklet, {
         compress: { drop_debugger: false }
       });
@@ -35,12 +50,11 @@ const generateReadme = async () => {
     Promise.resolve("")
   );
 
-  const readmeTemplateFile = Bun.file(README_TEMPLATE_PATH);
-  const readmeTemplate = await readmeTemplateFile.text();
+  const readmeTemplate = await readFile(README_TEMPLATE_PATH, "utf8");
   const newReadme = Mustache.render(readmeTemplate, {
     bookmarkletUsageSection
   });
-  await Bun.write(README_PATH, newReadme);
+  await writeFile(README_PATH, newReadme, "utf8");
 };
 
 generateReadme();
