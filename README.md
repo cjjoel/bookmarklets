@@ -51,13 +51,15 @@ Install Node.js and npm locally, then install the project dependencies.
 npm ci
 ```
 
-### Linting and README generation
+Run `npm run lint:fix` to fix lint issues.
 
-```bash
-npm run lint
-npm run lint:fix
-npm run generate-readme
-```
+### Sync to Brave on macOS
+
+1. In the Brave profile you want to sync, open `brave://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select this repository's `src/brave-extension` folder.
+3. Keep a Brave window for that profile open and select it before running `npm run dev`.
+
+The command fixes lint issues, regenerates this README, and opens a temporary tab in Brave. The extension updates every bookmarklet with an exact title match and creates missing bookmarklets in **Bookmarks bar → Bookmarklets**. A successful sync closes the tab and lists created, updated, and already-current copies in the terminal.
 
 ## References
 

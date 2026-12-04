@@ -12,10 +12,8 @@
     "typescript": "^5.0.0"
   },
   "scripts": {
-    "dev": "npm run lint:fix && npm run generate-readme",
-    "lint": "eslint src",
-    "lint:fix": "eslint --fix src",
-    "generate-readme": "node src/generate_readme.js"
+    "dev": "npm run lint:fix && node src/dev.js",
+    "lint:fix": "eslint --fix src"
   },
   "type": "module"
 }
